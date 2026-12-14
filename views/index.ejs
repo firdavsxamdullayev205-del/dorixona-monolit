@@ -12,7 +12,10 @@
   <!-- Yaroqlilik muddati bo'yicha ogohlantirish bloki -->
   <% if (alerts.length > 0) { %>
     <div class="alert alert-warning shadow-sm">
-      <h5 class="alert-heading">⚠️ Yaroqlilik muddati bo'yicha ogohlantirishlar:</h5>
+      <h5 class="alert-heading">
+  ⚠️ Yaroqlilik muddati bo'yicha ogohlantirishlar 
+  <span class="badge bg-info text-dark fs-6 ms-2">Microservice REST API: <%= apiLatency %> ms</span>
+</h5>
       <ul class="mb-0">
         <% alerts.forEach(item => { %>
           <li>
