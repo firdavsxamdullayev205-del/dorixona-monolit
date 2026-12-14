@@ -1,0 +1,30 @@
+name: CI/CD Pipeline - Dorixona Monolit
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build-test-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Kodni yuklab olish (Checkout)
+        uses: actions/checkout@v4
+
+      - name: 2. Node.js 24 muhitini o'rnatish
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: 3. Kutubxonalarni o'rnatish va Testlash
+        run: |
+          npm install
+          npm test
+
+      - name: 4. Docker obrazini yig'ish (Docker Build)
+        run: docker build -t dorixona-monolit:latest .
+
+      - name: 5. Bulutli serverga avtomatik Deploy (Render)
+        if: success()
+        run: curl -X POST "${{ secrets.RENDER_DEPLOY_HOOK }}"
