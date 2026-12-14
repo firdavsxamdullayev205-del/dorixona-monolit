@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <title>Dorixona boshqaruv tizimi (Monolit)</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="container py-4">
+  <h2 class="mb-4 text-primary">💊 Dorixona mahsulotlarini boshqarish tizimi</h2>
+
+  <!-- Yaroqlilik muddati bo'yicha ogohlantirish bloki -->
+  <% if (alerts.length > 0) { %>
+    <div class="alert alert-warning shadow-sm">
+      <h5 class="alert-heading">⚠️ Yaroqlilik muddati bo'yicha ogohlantirishlar:</h5>
+      <ul class="mb-0">
+        <% alerts.forEach(item => { %>
+          <li>
+            <strong><%= item.name %></strong> (Muddati: <%= item.expiry_date %>) — 
+            <% if (item.alertStatus === 'EXPIRED') { %>
+              <span class="badge bg-danger">Muddati o'tgan (<%= Math.abs(item.daysLeft) %> kun oldin)</span>
+            <% } else { %>
+              <span class="badge bg-warning text-dark"><%= item.daysLeft %> kun qoldi</span>
+            <% } %>
+          </li>
+        <% }) %>
+      </ul>
+    </div>
+  <% } %>
+
+  <div class="row g-4 mb-4">
+    <!-- Yangi dori qo'shish formasi -->
+    <div class="col-md-7">
+      <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">Yangi dori qo'shish</div>
+        <div class="card-body">
+          <form action="/medicines/add" method="POST" class="row g-2">
+            <div class="col-md-6">
+              <input type="text" name="name" class="form-control" placeholder="Dori nomi" required>
+            </div>
+            <div class="col-md-6">
+              <select name="category_id" class="form-select" required>
+                <% categories.forEach(cat => { %>
+                  <option value="<%= cat.id %>"><%= cat.name %></option>
+                <% }) %>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <input type="number" name="price" class="form-control" placeholder="Narxi (so'm)" required>
+            </div>
+            <div class="col-md-4">
+              <input type="number" name="quantity" class="form-control" placeholder="Soni" required>
+            </div>
+            <div class="col-md-4">
+              <input type="date" name="expiry_date" class="form-control" required>
+            </div>
+            <div class="col-12">
+              <button type="submit" class="btn btn-primary w-100">Qo'shish</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sotuvni rasmiylashtirish -->
+    <div class="col-md-5">
+      <div class="card shadow-sm">
+        <div class="card-header bg-success text-white">Sotuvni rasmiylashtirish</div>
+        <div class="card-body">
+          <form action="/sales/add" method="POST" class="row g-2">
+            <div class="col-12">
+              <select name="medicine_id" class="form-select" required>
+                <% medicines.forEach(med => { %>
+                  <option value="<%= med.id %>"><%= med.name %> (Qoldiq: <%= med.quantity %> ta)</option>
+                <% }) %>
+              </select>
+            </div>
+            <div class="col-12">
+              <input type="number" name="sold_quantity" class="form-control" placeholder="Sotilayotgan soni" min="1" required>
+            </div>
+            <div class="col-12">
+              <button type="submit" class="btn btn-success w-100">Sotish</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Qidiruv va Dorilar katalogi -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span class="fw-bold">Dorilar katalogi va qoldiq</span>
+      <form action="/" method="GET" class="d-flex gap-2">
+        <input type="text" name="search" value="<%= search %>" class="form-control form-control-sm" placeholder="Dori nomi bo'yicha qidirish...">
+        <button type="submit" class="btn btn-sm btn-outline-primary">Qidirish</button>
+      </form>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Nomi</th>
+            <th>Kategoriya</th>
+            <th>Narxi</th>
+            <th>Qoldiq</th>
+            <th>Yaroqlilik muddati</th>
+            <th>Amallar (Tahrirlash / O'chirish)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% medicines.forEach(med => { %>
+            <tr>
+              <form action="/medicines/update/<%= med.id %>" method="POST">
+                <td><input type="text" name="name" value="<%= med.name %>" class="form-control form-control-sm"></td>
+                <td><%= med.category_name || '-' %></td>
+                <td><input type="number" name="price" value="<%= med.price %>" class="form-control form-control-sm" style="width:100px"></td>
+                <td><input type="number" name="quantity" value="<%= med.quantity %>" class="form-control form-control-sm" style="width:80px"></td>
+                <td><input type="date" name="expiry_date" value="<%= med.expiry_date %>" class="form-control form-control-sm"></td>
+                <td class="d-flex gap-1">
+                  <button type="submit" class="btn btn-sm btn-warning">Saqlash</button>
+              </form>
+              <form action="/medicines/delete/<%= med.id %>" method="POST">
+                <button type="submit" class="btn btn-sm btn-danger">O'chirish</button>
+              </form>
+                </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- So'nggi sotuvlar -->
+  <div class="card shadow-sm">
+    <div class="card-header fw-bold">So'nggi sotuvlar tarixi</div>
+    <table class="table table-sm mb-0">
+      <thead>
+        <tr>
+          <th>Dori</th>
+          <th>Soni</th>
+          <th>Umumiy summa</th>
+          <th>Sana</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% sales.forEach(s => { %>
+          <tr>
+            <td><%= s.medicine_name %></td>
+            <td><%= s.sold_quantity %> ta</td>
+            <td><%= s.total_price %> so'm</td>
+            <td><%= s.sale_date %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+</body>
+</html>
